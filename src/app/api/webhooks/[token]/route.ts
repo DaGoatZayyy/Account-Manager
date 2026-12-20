@@ -61,8 +61,8 @@ function parseReport(body: JsonRecord): NormalizedReport | null {
   const description = cleanText(embed?.description) || content;
   const title = cleanText(embed?.title) || cleanText(body.title);
   const text = [title, description, content].join(" ");
-  const parsedPlayer = text.match(/\bPlayer\b\s*[:：]?\s*`?([\w.-]{1,64})`?/i)?.[1] || "";
-  const parsedServer = text.match(/\bServer\b\s*[:：]?\s*`?([\w-]{1,120})`?/i)?.[1] || "";
+  const parsedPlayer = text.match(/(?:\*\*)?\bPlayer\b(?:\*\*)?\s*[:：]?\s*(?:\*\*)?`?([\w.-]{1,64})`?/i)?.[1] || "";
+  const parsedServer = text.match(/(?:\*\*)?\bServer\b(?:\*\*)?\s*[:：]?\s*(?:\*\*)?`?([\w-]{1,120})`?/i)?.[1] || "";
   const player = cleanText(body.player || body.username || take("player", "username") || parsedPlayer);
   if (!player) return null;
 
