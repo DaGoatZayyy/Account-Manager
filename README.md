@@ -1,12 +1,15 @@
 # Orbit Account Manager
 
-Orbit is a dark, organized command center for grouping Roblox accounts and reviewing presence and webhook reports. Authentication and user-owned records use Supabase. Roblox presence is not fetched directly: reports arrive through an account-specific webhook.
+Orbit is a dark, organized command center for grouping Roblox accounts and reviewing public profile data and webhook reports. Authentication and user-owned records use Supabase.
 
 ## Features
 
 - Supabase email and password sign-in and sign-up, including email confirmation
 - Account groups, account directory, status summary, and activity timeline
-- Account cards with presence, server, report freshness, and sample stats
+- Account cards with webhook status, server, report freshness, and current report stats
+- Clickable account details with profile, avatar, account age, friends, and followers from Roblox APIs
+- Username-to-user-ID lookup through Roblox when adding an account
+- Automatic report refresh every 30 seconds
 - Clear disconnected and missing-report indicators
 - Add account and webhook setup flows
 - Responsive layout for desktop and mobile
@@ -55,7 +58,7 @@ It also accepts a Discord-style embed payload with an `embeds[0]` object contain
 
 Allowed `status` values are `online`, `offline`, and `disconnected`. `error` may contain a short explanation for a disconnected account. Send reports with `POST` and `Content-Type: application/json`. The URL includes a random secret; the database stores only its SHA-256 hash. Rotate or delete the endpoint if the URL is exposed.
 
-Roblox account passwords and session cookies should never be collected by this app. Public Roblox identifiers can be used with supported public presence endpoints, subject to Roblox API access and rate limits. The service role key bypasses RLS, so it is used only in the server-side webhook routes and must be stored in trusted environment settings.
+The app fetches usernames, profiles, avatar headshots, and public friend/follower counts through Roblox endpoints. Those profile responses are cached for five minutes; webhook reports refresh every 30 seconds. Roblox now requires authentication for its user-presence endpoint, so online/game status in Orbit comes from the report webhook. The app does not collect Roblox passwords or session cookies. The Supabase secret key bypasses RLS, so it is used only in server-side webhook routes and must be stored in trusted environment settings.
 
 ## Project structure
 

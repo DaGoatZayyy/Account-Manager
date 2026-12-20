@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — 2026-12-20
+
+- Added saved webhook listing and endpoint revocation in the Manage webhooks dialog.
+- Added account detail views for per-account webhook statistics and Roblox profile data.
+- Added 30-second report polling and visible last-sync time.
+- Added Roblox username lookup, avatar/profile details, and public friend/follower counts.
+
 ## 1.1.0 — 2026-12-20
 
 - Replaced demo sign-in with Supabase email/password auth and confirmation callback.
