@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local`, then set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The URL in the example points at the Orbit project supplied for this repo. `SUPABASE_SERVICE_ROLE_KEY` is server-only and required for webhook provisioning and report ingestion. Never expose it as a `NEXT_PUBLIC_` variable.
+Copy `.env.example` to `.env.local`, then set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and the server-only `SUPABASE_SECRET_KEY`. The URL in the example points at the Orbit project supplied for this repo. The secret key is required for webhook provisioning and report ingestion. Never expose it as a `NEXT_PUBLIC_` variable.
 
 Apply `supabase/migrations/20261220080109_account_management_core.sql` in the Supabase SQL Editor. This creates account, group, webhook, and report tables with row-level security policies. In Supabase Auth URL Configuration, add the local URL `http://localhost:3000/auth/callback` and your production callback URL. Enable email/password auth. If you enable GitHub sign-in in the UI, configure the GitHub provider in Supabase Auth too.
 
