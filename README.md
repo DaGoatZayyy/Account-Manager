@@ -1,25 +1,30 @@
 # Orbit Account Manager
 
-Orbit is a dark, organized command center for grouping Roblox accounts and reviewing presence and webhook reports. This repository currently ships a polished front-end demo. It does not sign users into Roblox, run game automation, or claim to fetch live account stats.
+Orbit is a dark, organized command center for grouping Roblox accounts and reviewing presence and webhook reports. Authentication and user-owned records use Supabase. Roblox presence is not fetched directly: reports arrive through an account-specific webhook.
 
 ## Features
 
-- Email and password sign-in and sign-up screens (demo only)
+- Supabase email and password sign-in and sign-up, including email confirmation
 - Account groups, account directory, status summary, and activity timeline
 - Account cards with presence, server, report freshness, and sample stats
 - Clear disconnected and missing-report indicators
 - Add account and webhook setup flows
 - Responsive layout for desktop and mobile
-- Local UI state for the current browser session
+- Persistent groups, tracked public Roblox identifiers, and incoming reports
+- One-time webhook URLs with SHA-256 hashed tokens
 
 ## Run locally
 
-Requirements: Node.js 20 or newer.
+Requirements: Node.js 20 or newer, a Supabase project, and its publishable key.
 
 ```bash
 npm install
 npm run dev
 ```
+
+Copy `.env.example` to `.env.local`, then set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The URL in the example points at the Orbit project supplied for this repo. `SUPABASE_SERVICE_ROLE_KEY` is server-only and required for webhook provisioning and report ingestion. Never expose it as a `NEXT_PUBLIC_` variable.
+
+Apply `supabase/migrations/20261220080109_account_management_core.sql` in the Supabase SQL Editor. This creates account, group, webhook, and report tables with row-level security policies. In Supabase Auth URL Configuration, add the local URL `http://localhost:3000/auth/callback` and your production callback URL. Enable email/password auth. If you enable GitHub sign-in in the UI, configure the GitHub provider in Supabase Auth too.
 
 Open http://localhost:3000. Production build: `npm run build`, then `npm start`.
 
@@ -29,9 +34,26 @@ Import `DaGoatZayyy/Account-Manager` from GitHub in Vercel. The framework is det
 
 ## Data and integrations
 
-The displayed accounts and reports are illustrative sample data. Adding an account in this version stores it in React state for that page session; it is not persisted or connected to Roblox. The webhook dialog validates a URL and shows a setup confirmation, but does not save secrets or receive requests.
+Accounts are tracked by public Roblox username and user ID. Reports are submitted to the URL generated for a selected account. The endpoint expects JSON like this:
 
-To enable real multi-user sign-in and persistent records, connect an authentication provider and database, then add a server-side report receiver. Keep webhook secrets on the server and accept only the report fields the app needs. Roblox account passwords and session cookies should never be collected by this app. Public Roblox identifiers can be used with supported public presence endpoints, subject to Roblox API access and rate limits.
+```json
+{
+  "status": "online",
+  "game": "Murder Mystery 2",
+  "server": "056473f5",
+  "level": 28,
+  "playerStatus": "Playing",
+  "runtimeSeconds": 300,
+  "sessionFarmed": 120,
+  "perHour": 600,
+  "sinceLastReport": 30,
+  "allTimeFarmed": 4975
+}
+```
+
+Allowed `status` values are `online`, `offline`, and `disconnected`. `error` may contain a short explanation for a disconnected account. Send reports with `POST` and `Content-Type: application/json`. The URL includes a random secret; the database stores only its SHA-256 hash. Rotate or delete the endpoint if the URL is exposed.
+
+Roblox account passwords and session cookies should never be collected by this app. Public Roblox identifiers can be used with supported public presence endpoints, subject to Roblox API access and rate limits. The service role key bypasses RLS, so it is used only in the server-side webhook routes and must be stored in trusted environment settings.
 
 ## Project structure
 
